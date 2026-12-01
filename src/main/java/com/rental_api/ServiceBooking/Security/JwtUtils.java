@@ -1,6 +1,5 @@
 package com.rental_api.ServiceBooking.Security;
 
-import com.rental_api.ServiceBooking.Entity.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
@@ -9,7 +8,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
 
@@ -22,7 +22,7 @@ public class JwtUtils {
     public static final String CLAIM_ROLES = "roles";
     public static final String CLAIM_ROLE_IDS = "roleIds";
 
-    private final Key key;
+    private final SecretKey key;
     private final long expiration;
 
     public JwtUtils(
@@ -34,7 +34,7 @@ public class JwtUtils {
             log.warn("JWT secret missing or too short! Using fallback secret for dev.");
             secret = "FallbackSecretKeyWith64PlusCharactersLongForDevOnly!1234567890ABCDEFGHIJ";
         }
-        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expiration = expiration;
     }
 
@@ -49,14 +49,14 @@ public class JwtUtils {
     ) {
         long now = System.currentTimeMillis();
         return Jwts.builder()
-                .setSubject(username) // This is usually what authentication.getName() returns
+                .subject(username) // This is usually what authentication.getName() returns
                 .claim(CLAIM_USER_ID, userId)
                 .claim(CLAIM_EMAIL, email)
                 .claim(CLAIM_ROLES, roles)
                 .claim(CLAIM_ROLE_IDS, roleIds)
-                .setIssuedAt(new Date(now))
-                .setExpiration(new Date(now + expiration))
-                .signWith(key, SignatureAlgorithm.HS512)
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + expiration))
+                .signWith(key, Jwts.SIG.HS512)
                 .compact();
     }
 
@@ -72,11 +72,11 @@ public class JwtUtils {
     }
 
     public Claims getClaims(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(key)
+        return Jwts.parser()
+                .verifyWith(key)
                 .build()
-                .parseClaimsJws(token)
-                .getBody();
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     // --- EXTRACTION METHODS ---
@@ -105,6 +105,6 @@ public class JwtUtils {
             // Returns the 'Subject' set during token generation
             return authentication.getName();
         }
-        return null; 
+        return null;
     }
 }

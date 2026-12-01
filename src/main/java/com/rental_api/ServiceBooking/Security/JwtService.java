@@ -2,24 +2,40 @@ package com.rental_api.ServiceBooking.Security;
 
 import com.rental_api.ServiceBooking.Entity.User;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Service
 public class JwtService {
 
-    private final String SECRET = "secret-key";
+    private final SecretKey key;
+    private final long expiration;
+
+    public JwtService(
+            @Value("${jwt.secret:}") String secret,
+            @Value("${jwt.expiration:86400000}") long expiration
+    ) {
+        if (secret == null || secret.isBlank() || secret.length() < 32) {
+            secret = "FallbackSecretKeyWith32PlusCharsForDevOnly123456!";
+        }
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expiration = expiration;
+    }
 
     public String generateToken(User user) {
+        long now = System.currentTimeMillis();
         return Jwts.builder()
-                .setSubject(user.getEmail())
+                .subject(user.getEmail())
                 .claim("userId", user.getId())
                 .claim("name", user.getFullname())
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 86400000))
-                .signWith(SignatureAlgorithm.HS256, SECRET)
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + expiration))
+                .signWith(key)
                 .compact();
     }
 }

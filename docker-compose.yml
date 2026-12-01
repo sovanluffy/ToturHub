@@ -1,20 +1,22 @@
 services:
   postgres:
-    image: postgres:17
+    image: postgres:17-alpine
     container_name: smart-services-postgres
+    profiles:
+      - local-db
     restart: unless-stopped
     env_file:
       - .env
     environment:
       POSTGRES_DB: ${DB_NAME:-toturHub}
-      POSTGRES_USER: ${DB_USERNAME:-neondb_owner}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-npg_UpsgQvfbt87d}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
-      - "5432"   # Host:Container
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-neondb_owner} -d ${DB_NAME:-toturHub}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-toturHub}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -25,20 +27,17 @@ services:
     build: .
     container_name: smart-services-app
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     ports:
-      - "8080:8080"   # Host:Container
+      - "${SERVER_PORT:-8080}:8080"
     env_file:
       - .env
     environment:
-      # Database
-      DB_HOST: ${DB_HOST:-localhost}
+      # Database (defaults to Neon via .env; use DB_HOST=postgres with --profile local-db)
+      DB_HOST: ${DB_HOST:-postgres}
       DB_PORT: ${DB_PORT:-5432}
       DB_NAME: ${DB_NAME:-toturHub}
-      DB_USERNAME: ${DB_USERNAME:-neondb_owner}
-      DB_PASSWORD: ${DB_PASSWORD:-npg_UpsgQvfbt87d}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
       DB_SSLMODE: ${DB_SSLMODE:-require}
 
       # JWT
@@ -50,10 +49,16 @@ services:
       FILE_UPLOAD_DIR: ${FILE_UPLOAD_DIR:-uploads}
 
       # Swagger / OpenAPI
-      SPRINGDOC_API_DOCS_PATH: /api-docs
+      SPRINGDOC_API_DOCS_PATH: /v3/api-docs
       SPRINGDOC_SWAGGER_UI_PATH: /swagger-ui/index.html
     volumes:
       - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/v3/api-docs > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
     networks:
       - smart-network
 
