@@ -22,11 +22,11 @@ public class TutorMedia {
 
     // ✅ ADD THIS FIELD to fix the "column 'url' violates not-null" error
     @Builder.Default
-    @Column(name = "url", nullable = false)
+    @Column(name = "url", nullable = false, columnDefinition = "varchar(255) default 'PENDING'")
     private String url = "PENDING"; // Default value to satisfy the DB constraint
 
     @Builder.Default
-    @Column(name = "media_type", nullable = false)
+    @Column(name = "media_type", nullable = false, columnDefinition = "varchar(255) default 'VIDEO'")
     private String mediaType = "VIDEO"; 
 
     @Builder.Default

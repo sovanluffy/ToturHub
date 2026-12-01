@@ -28,8 +28,8 @@ COPY --from=build --chown=appuser:appgroup /app/target/*.jar app.jar
 
 USER appuser
 
-# Java 21 container-aware optimizations
-ENV JAVA_OPTS="-XX:+UseZGC -XX:+ZGenerational -XX:MaxRAMPercentage=75.0"
+# Java 21 low-memory settings tuned for 512MB containers (e.g. Render Free Tier)
+ENV JAVA_OPTS="-XX:+UseSerialGC -Xms64m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=64m -Xss256k"
 
 # Expose the default Spring Boot port
 EXPOSE 8080
