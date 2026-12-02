@@ -5,6 +5,7 @@ import com.rental_api.ServiceBooking.Dto.Response.OpenClassResponse;
 import com.rental_api.ServiceBooking.Dto.Response.TutorCardResponse;
 import com.rental_api.ServiceBooking.Entity.*;
 import com.rental_api.ServiceBooking.Repository.*;
+import com.rental_api.ServiceBooking.Services.NotificationService;
 import com.rental_api.ServiceBooking.Services.OpenClassService;
 import com.rental_api.ServiceBooking.Specification.OpenClassSpecification;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class OpenClassServiceImpl implements OpenClassService {
     private final TutorRepository tutorRepository;
     private final SubjectRepository subjectRepository;
     private final LocationRepository locationRepository;
+    private final NotificationService notificationService;
 
     private static final String UPLOAD_DIR = "uploads/tutor-profiles/";
 
@@ -37,7 +39,14 @@ public class OpenClassServiceImpl implements OpenClassService {
     @Transactional
     public OpenClassResponse createClass(OpenClassRequest request) {
         Tutor tutor = getCurrentTutor();
-        return saveOrUpdateClass(new OpenClass(), request, tutor);
+        OpenClassResponse response = saveOrUpdateClass(new OpenClass(), request, tutor);
+        notificationService.notifyAdmins(
+                "NEW_CLASS",
+                "New Class Created",
+                "Tutor " + tutor.getUser().getFullname() + " created class: " + response.getTitle(),
+                String.valueOf(response.getClassId())
+        );
+        return response;
     }
 
     @Override
@@ -48,7 +57,14 @@ public class OpenClassServiceImpl implements OpenClassService {
             tutor.setProfilePicture(saveImage(imageFile));
             tutorRepository.save(tutor);
         }
-        return saveOrUpdateClass(new OpenClass(), request, tutor);
+        OpenClassResponse response = saveOrUpdateClass(new OpenClass(), request, tutor);
+        notificationService.notifyAdmins(
+                "NEW_CLASS",
+                "New Class Created",
+                "Tutor " + tutor.getUser().getFullname() + " created class: " + response.getTitle(),
+                String.valueOf(response.getClassId())
+        );
+        return response;
     }
 
     @Override

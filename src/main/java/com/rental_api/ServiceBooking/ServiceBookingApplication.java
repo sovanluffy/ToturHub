@@ -2,6 +2,7 @@ package com.rental_api.ServiceBooking;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
@@ -9,6 +10,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 @SpringBootApplication
+@EnableAsync
 public class ServiceBookingApplication {
 
     private static final Logger logger = LoggerFactory.getLogger(ServiceBookingApplication.class);

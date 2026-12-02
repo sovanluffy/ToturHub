@@ -53,7 +53,10 @@ public class SecurityConfiguration {
                         // Public resources
                         .requestMatchers(
                                 "/api/v1/public/**",
-                                "/uploads/**"
+                                "/uploads/**",
+                                "/ws/**",
+                                "/ws-sockjs/**",
+                                "/api/v1/ws/health"
                         ).permitAll()
 
                         // Swagger
