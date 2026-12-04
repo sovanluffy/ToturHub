@@ -28,8 +28,8 @@ COPY --from=build --chown=appuser:appgroup /app/target/*.jar app.jar
 
 USER appuser
 
-# Java 21 low-memory settings tuned for 512MB containers (e.g. Render Free Tier)
-ENV JAVA_OPTS="-XX:+UseSerialGC -Xms64m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=64m -Xss256k"
+# Java 21 fast-startup + low-memory settings tuned for 512MB / 0.1 vCPU containers (Render Free Tier)
+ENV JAVA_OPTS="-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xms64m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=48m -Xss256k"
 
 # Expose the default Spring Boot port
 EXPOSE 8080
