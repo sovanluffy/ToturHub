@@ -72,6 +72,8 @@ public class SecurityConfiguration {
                         // Public GET APIs
                         .requestMatchers(HttpMethod.GET, "/api/v1/tutors/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/classes/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/subjects/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/locations/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/public/tutor-cards").permitAll()
 
                         // FIXED: your endpoint
