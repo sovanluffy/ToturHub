@@ -2,6 +2,7 @@ package com.rental_api.ServiceBooking.Controller;
 
 import com.rental_api.ServiceBooking.Dto.Request.ChatMessageRequest;
 import com.rental_api.ServiceBooking.Dto.Response.ApiResponse;
+import com.rental_api.ServiceBooking.Dto.Response.ChatContactResponse;
 import com.rental_api.ServiceBooking.Dto.Response.ChatMessageResponse;
 import com.rental_api.ServiceBooking.Dto.Response.ConversationSummaryResponse;
 import com.rental_api.ServiceBooking.Security.CustomUserDetails;
@@ -46,6 +47,14 @@ public class ChatController {
             @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
         return ResponseEntity.ok(ApiResponse.success(chatService.getMyConversations(currentUser.getUserId())));
+    }
+
+    @GetMapping("/contacts")
+    @Operation(summary = "List active users available to chat with (including online status)")
+    public ResponseEntity<ApiResponse<List<ChatContactResponse>>> getContacts(
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(chatService.getContacts(currentUser.getUserId())));
     }
 
     @GetMapping("/history/{partnerId}")

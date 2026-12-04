@@ -1,5 +1,6 @@
 package com.rental_api.ServiceBooking.Services;
 
+import com.rental_api.ServiceBooking.Dto.Response.ChatContactResponse;
 import com.rental_api.ServiceBooking.Dto.Response.ChatMessageResponse;
 import com.rental_api.ServiceBooking.Dto.Response.ConversationSummaryResponse;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,8 @@ public interface ChatService {
     Page<ChatMessageResponse> getConversationHistory(Long currentUserId, Long partnerId, int page, int size);
 
     List<ConversationSummaryResponse> getMyConversations(Long currentUserId);
+
+    List<ChatContactResponse> getContacts(Long currentUserId);
 
     int markConversationAsRead(Long currentUserId, Long partnerId);
 

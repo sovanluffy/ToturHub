@@ -1,8 +1,10 @@
 package com.rental_api.ServiceBooking.Services.impl;
 
+import com.rental_api.ServiceBooking.Dto.Response.ChatContactResponse;
 import com.rental_api.ServiceBooking.Dto.Response.ChatMessageResponse;
 import com.rental_api.ServiceBooking.Dto.Response.ConversationSummaryResponse;
 import com.rental_api.ServiceBooking.Entity.ChatMessage;
+import com.rental_api.ServiceBooking.Entity.Role;
 import com.rental_api.ServiceBooking.Entity.User;
 import com.rental_api.ServiceBooking.Exception.BadRequestException;
 import com.rental_api.ServiceBooking.Exception.UserNotFoundException;
@@ -141,6 +143,22 @@ public class ChatServiceImpl implements ChatService {
                     .unreadCount(unread)
                     .build();
         }).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChatContactResponse> getContacts(Long currentUserId) {
+        return userRepository.findAll().stream()
+                .filter(u -> !u.getId().equals(currentUserId) && u.getStatus() == User.Status.ACTIVE)
+                .map(u -> ChatContactResponse.builder()
+                        .id(u.getId())
+                        .fullname(u.getFullname() != null && !u.getFullname().isBlank() ? u.getFullname() : u.getEmail())
+                        .email(u.getEmail())
+                        .avatarUrl(u.getAvatarUrl())
+                        .roles(u.getRoles().stream().map(Role::getName).toList())
+                        .online(sessionRegistry.isUserOnline(u.getEmail()))
+                        .build())
+                .toList();
     }
 
     @Override
