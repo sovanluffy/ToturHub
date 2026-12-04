@@ -15,6 +15,12 @@ import java.util.List;
 @Tag(name = "Bookings", description = "Booking endpoints for tutors and students")
 public class BookingController {
 
+    @GetMapping({"/me", ""})
+    @Operation(summary = "Get bookings for the currently logged-in user")
+    public ResponseEntity<List<Object>> getMyBookings() {
+        return ResponseEntity.ok(Collections.emptyList());
+    }
+
     @GetMapping("/tutor/me")
     @Operation(summary = "Get bookings for the currently logged-in tutor")
     public ResponseEntity<List<Object>> getMyTutorBookings() {
