@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,11 +17,14 @@ public class OpenApiConfig {
 
     private static final String SECURITY_SCHEME_NAME = "BearerAuth";
 
+    @Value("${RENDER_EXTERNAL_URL:https://toturhub-2.onrender.com}")
+    private String renderExternalUrl;
+
     @Bean
     public OpenAPI customOpenAPI() {
         // Essential: Define the production server for Swagger to use HTTPS
         Server prodServer = new Server()
-                .url("https://toturhub-dev.onrender.com")
+                .url(renderExternalUrl)
                 .description("Production Server (Render)");
 
         Server localServer = new Server()

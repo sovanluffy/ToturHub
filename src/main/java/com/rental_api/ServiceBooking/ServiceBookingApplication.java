@@ -35,16 +35,20 @@ public class ServiceBookingApplication {
             logger.warn("The host name could not be determined, using 'localhost' as fallback");
         }
 
+        String externalUrl = env.getProperty("RENDER_EXTERNAL_URL", "https://toturhub-2.onrender.com");
+
         logger.info("\n----------------------------------------------------------\n\t" +
                 "Application '{}' is running!\n\t" +
                 "Local: \t\t{}://localhost:{}{}\n\t" +
-                "External: \thttps://toturhub-dev.onrender.com{}\n\t" +
-                "Swagger UI: \thttps://toturhub-dev.onrender.com/swagger-ui/index.html\n" +
+                "External: \t{}{}\n\t" +
+                "Swagger UI: \t{}/swagger-ui/index.html\n" +
                 "----------------------------------------------------------",
                 env.getProperty("spring.application.name"),
                 protocol,
                 serverPort,
                 contextPath,
-                contextPath);
+                externalUrl,
+                contextPath,
+                externalUrl);
     }
 }
