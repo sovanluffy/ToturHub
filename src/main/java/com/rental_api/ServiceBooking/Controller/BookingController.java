@@ -1,6 +1,5 @@
 package com.rental_api.ServiceBooking.Controller;
 
-import com.rental_api.ServiceBooking.Dto.Response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
@@ -18,13 +17,13 @@ public class BookingController {
 
     @GetMapping("/tutor/me")
     @Operation(summary = "Get bookings for the currently logged-in tutor")
-    public ResponseEntity<ApiResponse<List<Object>>> getMyTutorBookings() {
-        return ResponseEntity.ok(ApiResponse.success(Collections.emptyList()));
+    public ResponseEntity<List<Object>> getMyTutorBookings() {
+        return ResponseEntity.ok(Collections.emptyList());
     }
 
     @GetMapping("/student/me")
     @Operation(summary = "Get bookings for the currently logged-in student")
-    public ResponseEntity<ApiResponse<List<Object>>> getMyStudentBookings() {
-        return ResponseEntity.ok(ApiResponse.success(Collections.emptyList()));
+    public ResponseEntity<List<Object>> getMyStudentBookings() {
+        return ResponseEntity.ok(Collections.emptyList());
     }
 }
