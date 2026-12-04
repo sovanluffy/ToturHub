@@ -15,11 +15,7 @@ public class WebConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**") // Apply to all endpoints
-                        .allowedOriginPatterns(
-                            "http://localhost:*",                   // local frontend dev (Vite, React, Next.js)
-                            "https://toturhub-2.onrender.com",      // deployed Render backend
-                            "https://*.onrender.com"                // deployed Render frontends
-                        )
+                        .allowedOriginPatterns("*")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
                         .allowedHeaders("*")          // allow all headers
                         .allowCredentials(true)       // allow cookies/session

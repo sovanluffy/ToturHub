@@ -1,24 +1,11 @@
 package com.rental_api.ServiceBooking.config;
 
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * CORS is centrally configured in SecurityConfiguration and WebConfig
+ * to avoid duplicate bean overrides across environments.
+ */
 @Configuration
 public class CorsConfig {
-
-    @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")         // allow all endpoints
-                        .allowedOrigins("*")       // allow any origin (all HTTP/HTTPS)
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .allowedHeaders("*")
-                        .allowCredentials(false); // must be false when allowedOrigins is "*"
-            }
-        };
-    }
 }
